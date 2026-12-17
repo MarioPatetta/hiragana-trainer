@@ -1,16 +1,22 @@
 
 import { FlashcardsController } from "../features/flashcards/controller.js";
 import { DictationController } from "../features/dictation/controller.js";
-import { categoryGroups } from "../data/kana.js";
+import {
+  scriptOptions,
+  learningGroups
+} from "../data/kana.js";
 import * as ui from "./ui.js";
 
 const $ = id => document.getElementById(id);
 
-// Shared selection state
+// Independent selection state.
+const selectedScripts = new Set([
+  "hiragana",
+  "katakana"
+]);
+
 const selectedGroups = new Set(
-  categoryGroups.flatMap(category =>
-    category.groups.map(group => group.id)
-  )
+  learningGroups.map(group => group.id)
 );
 
 const flashcards = new FlashcardsController(ui);
@@ -23,123 +29,139 @@ const dictation = new DictationController(
   }
 );
 
-// CATEGORY SELECTOR
+// Build the selection object passed to the learning engines.
+function getSelection() {
+  return {
+    scripts: [...selectedScripts],
+    groups: [...selectedGroups]
+  };
+}
+
+function hasSelection() {
+  return selectedScripts.size > 0 &&
+    selectedGroups.size > 0;
+}
+
+// WRITING SYSTEM SELECTOR
+
+function renderScripts() {
+  const container = $("learningScripts");
+  container.innerHTML = "";
+
+  scriptOptions.forEach(script => {
+    const isSelected = selectedScripts.has(script.id);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `script-toggle ${script.id}`;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+
+    button.innerHTML = `
+      <span class="script-symbol">${script.symbol}</span>
+      <span>${script.label}</span>
+    `;
+
+    button.addEventListener("click", () => {
+      if (selectedScripts.has(script.id)) {
+        selectedScripts.delete(script.id);
+      } else {
+        selectedScripts.add(script.id);
+      }
+
+      updateSelection();
+    });
+
+    container.appendChild(button);
+  });
+}
+
+// CHARACTER GROUP SELECTOR
+
+function getAvailableGroups() {
+  return learningGroups.filter(group =>
+    group.scripts.some(script =>
+      selectedScripts.has(script)
+    )
+  );
+}
 
 function renderCategories() {
   const container = $("learningCategories");
   container.innerHTML = "";
 
-  categoryGroups.forEach(category => {
-    const selectedCount = category.groups.filter(
-      group => selectedGroups.has(group.id)
-    ).length;
+  getAvailableGroups().forEach(group => {
+    const isSelected = selectedGroups.has(group.id);
 
-    const allSelected = selectedCount === category.groups.length;
-    const partiallySelected = selectedCount > 0 && !allSelected;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "micro-toggle";
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+    button.textContent = group.label;
 
-    const section = document.createElement("section");
-    section.className = "category-section";
-
-    const macroButton = document.createElement("button");
-    macroButton.type = "button";
-    macroButton.className = "macro-toggle";
-    macroButton.setAttribute("aria-pressed", String(allSelected));
-    macroButton.dataset.state = allSelected
-      ? "selected"
-      : partiallySelected
-        ? "partial"
-        : "unselected";
-
-    macroButton.innerHTML = `
-      <span class="macro-symbol">${category.symbol}</span>
-      <span class="macro-label">${category.label}</span>
-      <span class="macro-status">
-        ${selectedCount}/${category.groups.length}
-      </span>
-    `;
-
-    macroButton.addEventListener("click", () => {
-      const shouldSelect = !allSelected;
-
-      category.groups.forEach(group => {
-        if (shouldSelect) {
-          selectedGroups.add(group.id);
-        } else {
-          selectedGroups.delete(group.id);
-        }
-      });
+    button.addEventListener("click", () => {
+      if (selectedGroups.has(group.id)) {
+        selectedGroups.delete(group.id);
+      } else {
+        selectedGroups.add(group.id);
+      }
 
       updateSelection();
     });
 
-    const microContainer = document.createElement("div");
-    microContainer.className = "micro-groups";
-
-    category.groups.forEach(group => {
-      const isSelected = selectedGroups.has(group.id);
-
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "micro-toggle";
-      button.setAttribute("aria-pressed", String(isSelected));
-
-      if (isSelected) {
-        button.classList.add("selected");
-      }
-
-      button.textContent = group.label;
-
-      button.addEventListener("click", () => {
-        if (selectedGroups.has(group.id)) {
-          selectedGroups.delete(group.id);
-        } else {
-          selectedGroups.add(group.id);
-        }
-
-        updateSelection();
-      });
-
-      microContainer.appendChild(button);
-    });
-
-    section.appendChild(macroButton);
-    section.appendChild(microContainer);
-    container.appendChild(section);
+    container.appendChild(button);
   });
 }
 
+// UPDATE BOTH SELECTORS AND LEARNING ENGINES
+
 function updateSelection() {
+  renderScripts();
   renderCategories();
 
-  const selection = [...selectedGroups];
   const summary = $("selectionSummary");
 
-  if (selection.length === 0) {
-    summary.textContent = "Select at least one learning group.";
+  if (!selectedScripts.size) {
+    summary.textContent = "Select at least one writing system.";
     return;
   }
 
+  if (!selectedGroups.size) {
+    summary.textContent = "Select at least one character group.";
+    return;
+  }
+
+  const scriptCount = selectedScripts.size;
+  const groupCount = getAvailableGroups().filter(
+    group => selectedGroups.has(group.id)
+  ).length;
+
   summary.textContent =
-    `${selection.length} learning group(s) selected`;
+    `${scriptCount} writing system(s) · ${groupCount} character group(s) selected`;
+
+  const selection = getSelection();
 
   flashcards.reset(selection);
   dictation.reset(selection);
 }
 
+// SELECT ALL GROUPS
+
 $("selectAllGroups").addEventListener("click", () => {
-  const allGroups = categoryGroups.flatMap(
-    category => category.groups.map(group => group.id)
+  const availableGroups = getAvailableGroups();
+
+  const allSelected = availableGroups.every(
+    group => selectedGroups.has(group.id)
   );
 
-  const everythingSelected = allGroups.every(
-    group => selectedGroups.has(group)
-  );
-
-  if (everythingSelected) {
-    selectedGroups.clear();
-  } else {
-    allGroups.forEach(group => selectedGroups.add(group));
-  }
+  availableGroups.forEach(group => {
+    if (allSelected) {
+      selectedGroups.delete(group.id);
+    } else {
+      selectedGroups.add(group.id);
+    }
+  });
 
   updateSelection();
 });
@@ -162,20 +184,20 @@ $("reveal").addEventListener("click", () => {
 });
 
 $("next").addEventListener("click", () => {
-  if (selectedGroups.size) {
-    flashcards.next([...selectedGroups]);
+  if (hasSelection()) {
+    flashcards.next(getSelection());
   }
 });
 
 $("correctBtn").addEventListener("click", () => {
-  if (selectedGroups.size) {
-    flashcards.rate(true, [...selectedGroups]);
+  if (hasSelection()) {
+    flashcards.rate(true, getSelection());
   }
 });
 
 $("wrongBtn").addEventListener("click", () => {
-  if (selectedGroups.size) {
-    flashcards.rate(false, [...selectedGroups]);
+  if (hasSelection()) {
+    flashcards.rate(false, getSelection());
   }
 });
 
@@ -192,7 +214,7 @@ $("dictationMode").addEventListener("click", () => {
 // DICTATION
 
 $("toggleDictation").addEventListener("click", () => {
-  if (selectedGroups.size) {
+  if (hasSelection()) {
     dictation.togglePlayback();
   }
 });
@@ -217,12 +239,13 @@ $("interval").addEventListener("input", () => {
 
 // INITIALIZATION
 
+renderScripts();
 renderCategories();
 
-const initialSelection = [...selectedGroups];
+const initialSelection = getSelection();
 
 $("selectionSummary").textContent =
-  `${initialSelection.length} learning group(s) selected`;
+  "2 writing systems · 4 character groups selected";
 
 flashcards.initialize(initialSelection);
 dictation.initialize(initialSelection);

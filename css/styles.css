@@ -292,3 +292,67 @@ button:disabled {
     padding: 8px 10px;
   }
 }
+
+
+/* WRITING SYSTEM SELECTOR */
+
+.selector-subheading {
+  font-size: 13px;
+  color: #777;
+  margin: 16px 0 9px;
+}
+
+#learningScripts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.script-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+  color: #555;
+  transition: background .15s, border-color .15s;
+}
+
+.script-symbol {
+  font-size: 25px;
+}
+
+.script-toggle.hiragana.selected {
+  background: #e7f0ff;
+  color: #2457a6;
+  border-color: #9bbce9;
+}
+
+.script-toggle.katakana.selected {
+  background: #fce9f0;
+  color: #a52f65;
+  border-color: #e8a9c1;
+}
+
+/* CHARACTER GROUP SELECTOR */
+
+#learningCategories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#learningCategories .micro-toggle {
+  margin: 0;
+}
+
+.script-toggle:focus-visible,
+.micro-toggle:focus-visible {
+  outline: 3px solid #9b85ed;
+  outline-offset: 3px;
+}

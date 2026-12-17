@@ -12,15 +12,18 @@ const hiraganaGroups = {
     ["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],
     ["わ","wa"],["を","wo"],["ん","n"]
   ],
+
   dakuten: [
     ["が","ga"],["ぎ","gi"],["ぐ","gu"],["げ","ge"],["ご","go"],
     ["ざ","za"],["じ","ji"],["ず","zu"],["ぜ","ze"],["ぞ","zo"],
     ["だ","da"],["ぢ","ji"],["づ","zu"],["で","de"],["ど","do"],
     ["ば","ba"],["び","bi"],["ぶ","bu"],["べ","be"],["ぼ","bo"]
   ],
+
   handakuten: [
     ["ぱ","pa"],["ぴ","pi"],["ぷ","pu"],["ぺ","pe"],["ぽ","po"]
   ],
+
   combination: [
     ["きゃ","kya"],["きゅ","kyu"],["きょ","kyo"],
     ["しゃ","sha"],["しゅ","shu"],["しょ","sho"],
@@ -36,9 +39,7 @@ const hiraganaGroups = {
   ]
 };
 
-// Convert Hiragana characters to their Katakana equivalents.
-// Small kana and combination characters are converted too.
-function toKatakana(text) {
+export function toKatakana(text) {
   return [...text].map(character => {
     const code = character.codePointAt(0);
 
@@ -60,54 +61,64 @@ const katakanaGroups = Object.fromEntries(
   ])
 );
 
-export const groups = {
-  ...Object.fromEntries(
-    Object.entries(hiraganaGroups).map(([group, characters]) => [
-      `hiragana-${group}`,
-      characters
-    ])
-  ),
-  ...Object.fromEntries(
-    Object.entries(katakanaGroups).map(([group, characters]) => [
-      `katakana-${group}`,
-      characters
-    ])
-  )
-};
-
-export const categoryGroups = [
+// The available writing systems.
+export const scriptOptions = [
   {
     id: "hiragana",
     label: "Hiragana",
-    symbol: "あ",
-    groups: [
-      { id: "hiragana-basic", label: "Basic hiragana" },
-      { id: "hiragana-dakuten", label: "Dakuten" },
-      { id: "hiragana-handakuten", label: "Handakuten" },
-      { id: "hiragana-combination", label: "Combinations" }
-    ]
+    symbol: "あ"
   },
   {
     id: "katakana",
     label: "Katakana",
-    symbol: "ア",
-    groups: [
-      { id: "katakana-basic", label: "Basic katakana" },
-      { id: "katakana-dakuten", label: "Dakuten" },
-      { id: "katakana-handakuten", label: "Handakuten" },
-      { id: "katakana-combination", label: "Combinations" }
-    ]
+    symbol: "ア"
   }
 ];
 
-export function getCharacters(selectedGroups = ["hiragana-basic"]) {
-  const selected = Array.isArray(selectedGroups)
-    ? selectedGroups
-    : selectedGroups === "all"
-      ? Object.keys(groups)
-      : [selectedGroups];
+// Character groups shared by both scripts.
+// Future script-specific groups can be added here.
+export const learningGroups = [
+  {
+    id: "basic",
+    label: "Basic",
+    scripts: ["hiragana", "katakana"]
+  },
+  {
+    id: "dakuten",
+    label: "Dakuten",
+    scripts: ["hiragana", "katakana"]
+  },
+  {
+    id: "handakuten",
+    label: "Handakuten",
+    scripts: ["hiragana", "katakana"]
+  },
+  {
+    id: "combination",
+    label: "Combinations",
+    scripts: ["hiragana", "katakana"]
+  }
+];
 
-  return [...new Set(selected)].flatMap(
-    group => groups[group] || []
+// Character data indexed by writing system.
+export const groups = {
+  hiragana: hiraganaGroups,
+  katakana: katakanaGroups
+};
+
+// Build the character collection from both selections.
+export function getCharacters(selection = {}) {
+  const selectedGroups = Array.isArray(selection)
+    ? selection
+    : selection.groups || ["basic"];
+
+  const selectedScripts = Array.isArray(selection)
+    ? ["hiragana"]
+    : selection.scripts || ["hiragana"];
+
+  return selectedScripts.flatMap(script =>
+    selectedGroups.flatMap(group =>
+      groups[script]?.[group] || []
+    )
   );
 }

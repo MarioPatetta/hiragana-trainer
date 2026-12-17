@@ -158,6 +158,6 @@ export function getAudioPath(character) {
     );
   }
 
-  return `assets/audio/hiragana/${filename}`;
+  return `assets/audio/${filename}`;
 }
 

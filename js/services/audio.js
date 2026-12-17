@@ -135,8 +135,22 @@ const audioMap = {
   "ぴょ": "yoon/pyo.mp3"
 };
 
+
+function toHiragana(text) {
+  return [...text].map(character => {
+    const code = character.codePointAt(0);
+
+    if (code >= 0x30A1 && code <= 0x30F6) {
+      return String.fromCodePoint(code - 0x60);
+    }
+
+    return character;
+  }).join("");
+}
+
 export function getAudioPath(character) {
-  const filename = audioMap[character];
+  const hiragana = toHiragana(character);
+  const filename = audioMap[hiragana];
 
   if (!filename) {
     throw new Error(
@@ -146,3 +160,4 @@ export function getAudioPath(character) {
 
   return `assets/audio/hiragana/${filename}`;
 }
+

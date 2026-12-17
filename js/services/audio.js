@@ -136,6 +136,61 @@ const audioMap = {
 };
 
 
+const specialSoundsAudioMap = {
+  "イェ": "ye.mp3",
+  "ウィ": "wi.mp3",
+  "ウェ": "we.mp3",
+  "ウォ": "wo.mp3",
+
+  "シェ": "she.mp3",
+  "ジェ": "je.mp3",
+  "チェ": "che.mp3",
+  "スィ": "si.mp3",
+  "ズィ": "zi.mp3",
+
+  "ティ": "ti.mp3",
+  "ディ": "di.mp3",
+  "トゥ": "tu.mp3",
+  "ドゥ": "du.mp3",
+  "テュ": "tyu.mp3",
+  "デュ": "dyu.mp3",
+
+  "ファ": "fa.mp3",
+  "フィ": "fi.mp3",
+  "フェ": "fe.mp3",
+  "フォ": "fo.mp3",
+  "フュ": "fyu.mp3",
+  "フョ": "fyo.mp3",
+
+  "クァ": "kwa.mp3",
+  "クィ": "kwi.mp3",
+  "クェ": "kwe.mp3",
+  "クォ": "kwo.mp3",
+
+  "グァ": "gwa.mp3",
+  "グィ": "gwi.mp3",
+  "グェ": "gwe.mp3",
+  "グォ": "gwo.mp3",
+
+  "キェ": "kye.mp3",
+  "ニェ": "nye.mp3",
+  "ヒェ": "hye.mp3",
+
+  "ツァ": "tsa.mp3",
+  "ツィ": "tsi.mp3",
+  "ツェ": "tse.mp3",
+  "ツォ": "tso.mp3",
+
+  "ヴァ": "va.mp3",
+  "ヴィ": "vi.mp3",
+  "ヴ": "vu.mp3",
+  "ヴェ": "ve.mp3",
+  "ヴォ": "vo.mp3",
+  "ヴュ": "vyu.mp3",
+  "ヴョ": "vyo.mp3"
+};
+
+
 function toHiragana(text) {
   return [...text].map(character => {
     const code = character.codePointAt(0);
@@ -148,7 +203,16 @@ function toHiragana(text) {
   }).join("");
 }
 
+
 export function getAudioPath(character) {
+  // Extended Katakana sounds have dedicated recordings.
+  const specialSound = specialSoundsAudioMap[character];
+
+  if (specialSound) {
+    return `assets/audio/tokushon/${specialSound}`;
+  }
+
+  // Standard Katakana reuses the Hiragana recordings.
   const hiragana = toHiragana(character);
   const filename = audioMap[hiragana];
 
@@ -160,4 +224,5 @@ export function getAudioPath(character) {
 
   return `assets/audio/${filename}`;
 }
+
 

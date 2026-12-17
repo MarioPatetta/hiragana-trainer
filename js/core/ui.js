@@ -1,3 +1,8 @@
+import { katakanaSpecialSounds } from "../data/kana.js";
+
+const specialSoundCharacters = new Set(
+  katakanaSpecialSounds.map(([character]) => character)
+);
 
 const $ = id => document.getElementById(id);
 
@@ -92,6 +97,23 @@ export function renderDictationAnswer(character) {
   container.replaceChildren();
 
   if (!character) return;
+
+  if (specialSoundCharacters.has(character)) {
+    const item = document.createElement("div");
+    item.className = "dictation-notation katakana";
+
+    const label = document.createElement("span");
+    label.className = "dictation-notation-label";
+    label.textContent = "Extended sound";
+
+    const kana = document.createElement("span");
+    kana.className = "dictation-notation-character";
+    kana.textContent = character;
+
+    item.append(label, kana);
+    container.appendChild(item);
+    return;
+  }
 
   const script = getScript(character);
 

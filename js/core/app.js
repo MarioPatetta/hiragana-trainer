@@ -39,7 +39,9 @@ function getSelection() {
 
 function hasSelection() {
   return selectedScripts.size > 0 &&
-    selectedGroups.size > 0;
+    getAvailableGroups().some(group =>
+      selectedGroups.has(group.id)
+    );
 }
 
 // WRITING SYSTEM SELECTOR
@@ -127,15 +129,18 @@ function updateSelection() {
     return;
   }
 
-  if (!selectedGroups.size) {
-    summary.textContent = "Select at least one character group.";
+  const availableSelectedGroups = getAvailableGroups().filter(
+    group => selectedGroups.has(group.id)
+  );
+
+  if (!availableSelectedGroups.length) {
+    summary.textContent =
+      "Select at least one available character group.";
     return;
   }
 
   const scriptCount = selectedScripts.size;
-  const groupCount = getAvailableGroups().filter(
-    group => selectedGroups.has(group.id)
-  ).length;
+  const groupCount = availableSelectedGroups.length;
 
   summary.textContent =
     `${scriptCount} writing system(s) · ${groupCount} character group(s) selected`;

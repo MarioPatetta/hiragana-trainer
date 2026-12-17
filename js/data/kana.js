@@ -39,6 +39,61 @@ const hiraganaGroups = {
   ]
 };
 
+export const katakanaSpecialSounds = [
+  ["イェ", "ye"],
+  ["ウィ", "wi"],
+  ["ウェ", "we"],
+  ["ウォ", "wo"],
+
+  ["シェ", "she"],
+  ["ジェ", "je"],
+  ["チェ", "che"],
+  ["スィ", "si"],
+  ["ズィ", "zi"],
+
+  ["ティ", "ti"],
+  ["ディ", "di"],
+  ["トゥ", "tu"],
+  ["ドゥ", "du"],
+  ["テュ", "tyu"],
+  ["デュ", "dyu"],
+
+  ["ファ", "fa"],
+  ["フィ", "fi"],
+  ["フェ", "fe"],
+  ["フォ", "fo"],
+  ["フュ", "fyu"],
+  ["フョ", "fyo"],
+
+  ["クァ", "kwa"],
+  ["クィ", "kwi"],
+  ["クェ", "kwe"],
+  ["クォ", "kwo"],
+
+  ["グァ", "gwa"],
+  ["グィ", "gwi"],
+  ["グェ", "gwe"],
+  ["グォ", "gwo"],
+
+  ["キェ", "kye"],
+  ["ニェ", "nye"],
+  ["ヒェ", "hye"],
+
+  ["ツァ", "tsa"],
+  ["ツィ", "tsi"],
+  ["ツェ", "tse"],
+  ["ツォ", "tso"],
+
+  ["ヴァ", "va"],
+  ["ヴィ", "vi"],
+  ["ヴ", "vu"],
+  ["ヴェ", "ve"],
+  ["ヴォ", "vo"],
+  ["ヴュ", "vyu"],
+  ["ヴョ", "vyo"]
+];
+
+
 export function toKatakana(text) {
   return [...text].map(character => {
     const code = character.codePointAt(0);
@@ -60,6 +115,8 @@ const katakanaGroups = Object.fromEntries(
     ])
   ])
 );
+
+katakanaGroups.specialSounds = katakanaSpecialSounds;
 
 // The available writing systems.
 export const scriptOptions = [
@@ -97,6 +154,11 @@ export const learningGroups = [
     id: "combination",
     label: "Combinations",
     scripts: ["hiragana", "katakana"]
+  },
+  {
+    id: "specialSounds",
+    label: "Extended sounds",
+    scripts: ["katakana"]
   }
 ];
 

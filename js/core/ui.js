@@ -1,9 +1,53 @@
 
 const $ = id => document.getElementById(id);
 
+// Identify which script a character belongs to.
+function getScript(character) {
+  if ([...character].some(char => {
+    const code = char.codePointAt(0);
+    return code >= 0x30A1 && code <= 0x30F6 ||
+           code === 0x30FC;
+  })) {
+    return "katakana";
+  }
+
+  return "hiragana";
+}
+
+// Convert between Hiragana and Katakana.
+function convertKana(text, targetScript) {
+  return [...text].map(character => {
+    const code = character.codePointAt(0);
+
+    if (
+      targetScript === "katakana" &&
+      code >= 0x3041 && code <= 0x3096
+    ) {
+      return String.fromCodePoint(code + 0x60);
+    }
+
+    if (
+      targetScript === "hiragana" &&
+      code >= 0x30A1 && code <= 0x30F6
+    ) {
+      return String.fromCodePoint(code - 0x60);
+    }
+
+    return character;
+  }).join("");
+}
+
 export function renderFlashcard(character, answer = "?") {
-  $("kana").textContent = character;
-  $("answer").textContent = answer;
+  const kana = $("kana");
+  const answerElement = $("answer");
+
+  const script = getScript(character);
+
+  kana.textContent = character;
+  kana.dataset.script = script;
+
+  answerElement.textContent = answer;
+  answerElement.dataset.script = script;
 }
 
 export function resetFlashcard() {
@@ -35,7 +79,6 @@ export function setMode(mode) {
 
   $("flashPanel").classList.toggle("hidden", isDictation);
   $("dictationPanel").classList.toggle("hidden", !isDictation);
-
   $("flashMode").className =
     isDictation ? "secondary" : "primary";
 
@@ -43,8 +86,51 @@ export function setMode(mode) {
     isDictation ? "primary" : "secondary";
 }
 
+// Display both writing systems in dictation.
 export function renderDictationAnswer(character) {
-  $("dictationAnswer").textContent = character || "";
+  const container = $("dictationAnswer");
+  container.replaceChildren();
+
+  if (!character) return;
+
+  const script = getScript(character);
+
+  const hiragana = script === "hiragana"
+    ? character
+    : convertKana(character, "hiragana");
+
+  const katakana = script === "katakana"
+    ? character
+    : convertKana(character, "katakana");
+
+  const entries = [
+    {
+      label: "Hiragana",
+      character: hiragana,
+      script: "hiragana"
+    },
+    {
+      label: "Katakana",
+      character: katakana,
+      script: "katakana"
+    }
+  ];
+
+  entries.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = `dictation-notation ${entry.script}`;
+
+    const label = document.createElement("span");
+    label.className = "dictation-notation-label";
+    label.textContent = entry.label;
+
+    const kana = document.createElement("span");
+    kana.className = "dictation-notation-character";
+    kana.textContent = entry.character;
+
+    item.append(label, kana);
+    container.appendChild(item);
+  });
 }
 
 export function renderDictationStatus(status) {

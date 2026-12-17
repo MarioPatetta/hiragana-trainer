@@ -381,12 +381,37 @@ button:not(:disabled):hover {
 
 /* Answer display */
 
-.answer {
-  min-height: 45px;
+.answer-container {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
 
-  color: var(--color-primary);
+.answer {
+  min-height: 40px;
   font-size: 28px;
   font-weight: bold;
+  color: #6846d9;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+/* Reserve space for rating buttons. */
+
+.rating-container {
+  min-height: 90px;
+  margin-top: 12px;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.rating-container.hidden {
+  display: block !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 #answer[data-script="hiragana"] {

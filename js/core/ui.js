@@ -56,7 +56,7 @@ export function renderFlashcard(character, answer = "?") {
 }
 
 export function resetFlashcard() {
-  $("answer").textContent = "?";
+  $("answer").textContent = "";
   $("reveal").disabled = false;
   $("rating").classList.add("hidden");
 }

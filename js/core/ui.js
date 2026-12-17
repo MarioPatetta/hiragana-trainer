@@ -174,3 +174,43 @@ export function setDictationPlaybackButton(isPlaying) {
     ? "Ⅱ Pause"
     : "▶ Play";
 }
+
+export function renderDictationHistory(history) {
+  const container = $("dictationHistoryList");
+  const count = $("historyCount");
+
+  container.replaceChildren();
+  count.textContent = history.length;
+
+  [...history].reverse().forEach(entry => {
+    const character = entry.character;
+
+    const row = document.createElement("div");
+    row.className = "history-entry";
+
+    const special = specialSoundCharacters.has(character);
+
+    const hiragana = document.createElement("span");
+    hiragana.className = "history-hiragana";
+    hiragana.textContent = special
+      ? ""
+      : convertKana(character, "hiragana");
+
+    const katakana = document.createElement("span");
+    katakana.className = "history-katakana";
+    katakana.textContent = special
+      ? character
+      : convertKana(character, "katakana");
+
+    const romaji = document.createElement("span");
+    romaji.className = "history-romaji";
+    romaji.textContent = entry.romaji;
+
+    row.append(hiragana, katakana, romaji);
+    container.appendChild(row);
+  });
+}
+
+export function resetDictationHistory() {
+  renderDictationHistory([]);
+}

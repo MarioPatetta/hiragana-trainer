@@ -232,6 +232,10 @@ $("showDictation").addEventListener("click", () => {
   dictation.toggleCharacter();
 });
 
+$("resetDictationHistory").addEventListener("click", () => {
+  dictation.clearHistory();
+});
+
 // SPEED
 
 $("interval").addEventListener("input", () => {

@@ -2,11 +2,13 @@
 import { getAudioPath } from "../../services/audio.js";
 
 export class Dictation {
-  constructor({ getCharacter, getInterval, onStatus, onNext }) {
+  constructor({ getCharacter, getInterval, onStatus, onNext, onPlayed}) {
     this.getCharacter = getCharacter;
     this.getInterval = getInterval;
     this.onStatus = onStatus;
     this.onNext = onNext;
+    this.onPlayed = onPlayed;
+    this.lastNotifiedAudio = null;
 
     this.running = false;
     this.replaying = false;
@@ -33,6 +35,8 @@ export class Dictation {
 
     if (!character) return;
 
+    let currentAudio;
+
     if (!this.audio) {
       let audioPath;
 
@@ -47,7 +51,7 @@ export class Dictation {
 
       this.audio = new Audio(audioPath);
 
-      const currentAudio = this.audio;
+      currentAudio = this.audio;
 
       currentAudio.onended = () => {
         if (!this.running || this.audio !== currentAudio) return;
@@ -75,16 +79,42 @@ export class Dictation {
       };
     }
 
+    if (!currentAudio) {
+      currentAudio = this.audio;
+    }
+
     this.onStatus("Listening...");
 
-    this.audio.play().catch(error => {
-      if (!this.running) return;
+    this.audio.play()
+      .then(() => {
+        if (
+          !this.running ||
+          this.audio !== currentAudio
+        ) {
+          return;
+        }
 
-      this.running = false;
-      this.onStatus("Unable to play audio");
+        // Record only the first playback of this audio instance.
+        // Replays and pause/resume won't create duplicates.
+        if (
+          !this.replaying &&
+          this.lastNotifiedAudio !== currentAudio
+        ) {
+          this.lastNotifiedAudio = currentAudio;
 
-      console.error("Audio playback failed:", error);
-    });
+          if (this.onPlayed) {
+            this.onPlayed(character);
+          }
+        }
+      })
+      .catch(error => {
+        if (!this.running) return;
+
+        this.running = false;
+        this.onStatus("Unable to play audio");
+
+        console.error("Audio playback failed:", error);
+      });
   }
 
   scheduleNext() {

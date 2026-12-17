@@ -1,6 +1,6 @@
 
 /* =========================================================
-   1. DESIGN TOKENS
+   DESIGN TOKENS
    ========================================================= */
 
 :root {
@@ -58,7 +58,7 @@
 
 
 /* =========================================================
-   2. GLOBAL STYLES
+   GLOBAL STYLES
    ========================================================= */
 
 * {
@@ -107,7 +107,7 @@ label {
 
 
 /* =========================================================
-   3. APPLICATION CONTAINER
+   APPLICATION CONTAINER
    ========================================================= */
 
 .app {
@@ -124,7 +124,7 @@ label {
 
 
 /* =========================================================
-   4. BUTTONS AND INTERACTIONS
+   BUTTONS AND INTERACTIONS
    ========================================================= */
 
 button {
@@ -182,7 +182,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   5. MODE SELECTOR AND GENERAL CONTROLS
+   MODE SELECTOR AND GENERAL CONTROLS
    ========================================================= */
 
 .mode-selector,
@@ -197,7 +197,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   6. LEARNING CONTEXT
+   LEARNING CONTEXT
    ========================================================= */
 
 /* Main selector container */
@@ -352,7 +352,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   7. FLASHCARDS
+   FLASHCARDS
    ========================================================= */
 
 /* Character display */
@@ -399,7 +399,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   8. DICTATION
+   DICTATION
    ========================================================= */
 
 /* Answer container */
@@ -487,7 +487,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   9. AUDIO SPEED CONTROL
+   AUDIO SPEED CONTROL
    ========================================================= */
 
 .speed-control {
@@ -509,7 +509,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   10. PROGRESS AND STATISTICS
+   PROGRESS AND STATISTICS
    ========================================================= */
 
 /* Progress bar */
@@ -558,7 +558,7 @@ button:not(:disabled):hover {
 
 
 /* =========================================================
-   11. RESPONSIVE LAYOUT
+   RESPONSIVE LAYOUT
    ========================================================= */
 
 @media (max-width: 400px) {
@@ -589,4 +589,81 @@ button:not(:disabled):hover {
   .dictation-notation-character {
     font-size: 44px;
   }
+}
+
+
+/* =========================================
+   DICTATION HISTORY
+========================================= */
+
+.dictation-history {
+  margin-top: 24px;
+  padding: 16px;
+  background: #f8f7fc;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.dictation-history summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #252525;
+}
+
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8e5ef;
+}
+
+.history-toolbar > span {
+  font-size: 13px;
+  color: #777;
+}
+
+.history-toolbar strong {
+  color: #252525;
+}
+
+#dictationHistoryList {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+/* Three-column character rows */
+
+.history-entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 1px solid #e8e5ef;
+  text-align: center;
+}
+
+.history-entry:last-child {
+  border-bottom: 0;
+}
+
+.history-hiragana {
+  color: var(--hiragana-color);
+  font-size: 23px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.history-katakana {
+  color: var(--katakana-color);
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.history-romaji {
+  color: #252525;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
 }

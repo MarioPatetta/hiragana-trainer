@@ -121,10 +121,34 @@
       </div>
 
 
-      <button class="secondary" id="showDictation">Show character</button>
+      <button class="secondary" id="showDictation">
+        Show character
+      </button>
 
       <div class="dictation-answer" id="dictationAnswer"></div>
+
       <p id="dictationStatus" class="status">Ready to listen</p>
+
+      <!-- DICTATION HISTORY -->
+      <details id="dictationHistory" class="dictation-history">
+        <summary>Previous characters</summary>
+
+        <div class="history-toolbar">
+          <span>
+            <strong id="historyCount">0</strong> characters
+          </span>
+
+          <button
+            type="button"
+            id="resetDictationHistory"
+            class="text-button"
+          >
+            Reset history
+          </button>
+        </div>
+
+        <div id="dictationHistoryList"></div>
+      </details>
     </section>
 
   </main>
